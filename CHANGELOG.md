@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-18 · Development plan section at the end of every report and in the PDF (design v1.1, decisions Q4): authored plans for all 15 candidates in `lib/developmentPlans.ts`, checked against each candidate's scores and the generic-wording rules by `lib/developmentPlan.ts`; data checks run without a server via `playwright.data.config.ts`. Three insight lines that assumed a new hire (Nadia, Yoga, Gilang) reworded for employees and outside candidates alike.
 - 2026-11-13 · Fresh-eyes follow-up: made phone filter scrolling visible, tightened percentile suffixes and sentence casing, removed screenshot hover/window-border artifacts, and added shared-view and live PDF zoom evidence.
 - 2026-11-13 · Checked all six generic roles at desktop and phone widths; saved the screenshot gallery and fixed overflowing phone level labels and the PDF preview's missing right gutter, with regressions.
 - 2026-11-13 · Retired the four old demo roles and seed; documented the six generic positions and 15 candidates, refreshed app descriptions and PDF examples, updated smoke checks and old-name guards, and cleared obsolete cached reports.

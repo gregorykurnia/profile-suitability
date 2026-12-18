@@ -8,6 +8,7 @@ import {
   assertDemoInsightCoverage,
   getDemoInsightsForReport,
 } from "./demoInsights";
+import { getDevelopmentPlanForReport } from "./developmentPlan";
 import { getRoleDefinition, roleRegistry, type RoleName } from "./roles";
 import { buildRoleReferenceData, type RoleReferenceData } from "./roles/reference";
 import type { RoleDefinition } from "./roles/types";
@@ -396,6 +397,7 @@ export function buildReport(candidate: DemoCandidate): SuitabilityReport {
   };
 
   report.insights = getDemoInsightsForReport(report, roleDefinition.seed);
+  report.developmentPlan = getDevelopmentPlanForReport(report);
   return report;
 }
 

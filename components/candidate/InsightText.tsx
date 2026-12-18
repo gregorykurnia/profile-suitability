@@ -1,5 +1,7 @@
 import { InfoIcon } from "@/components/shell/icons";
-import type { AIInsights } from "@/lib/types";
+import { alsoBelow, LEAD_LABEL, listNames, PLAN_HEADING, planIntro } from "@/lib/developmentPlanText";
+import type { AIInsights, Competency, DevelopmentPlan } from "@/lib/types";
+import { signed } from "@/lib/utils";
 
 // The written insight (X1–X4), set as type rather than boxed. Every part carries the demo notice.
 
@@ -98,6 +100,91 @@ export function Risks({ risks }: { risks: AIInsights["roleFitRisks"] }) {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+// What to develop first (design.md v1.1): one row per area, the competency and its figures on the left, the aim,
+// actions and sign of progress on the right. Worded for an internal employee and an outside candidate alike.
+export function DevelopmentPlanSection({ plan, competencies }: { plan: DevelopmentPlan; competencies: Competency[] }) {
+  const byId = new Map(competencies.map((c) => [c.id, c]));
+  const later = alsoBelow(plan, competencies);
+  const term = "text-[12.5px] font-semibold text-ink-3 min-[760px]:pt-[3px]";
+
+  return (
+    <section aria-labelledby="plan-heading" className="mx-auto max-w-(--max) px-(--gutter) pt-0 pb-12">
+      <div className="mb-2 flex flex-wrap items-baseline gap-x-4 gap-y-2">
+        <h2 id="plan-heading" className={H2}>
+          {PLAN_HEADING}
+        </h2>
+        <DemoTag />
+      </div>
+      <p className="mb-4 max-w-[62ch] leading-(--lh-read) text-ink-2 min-[760px]:mb-5">{planIntro(plan)}</p>
+
+      <ol className="border-b border-line">
+        {plan.areas.map((area) => {
+          const c = byId.get(area.competencyId)!;
+          const diff = c.score - c.benchmarkScore;
+          return (
+            <li
+              key={area.competencyId}
+              className="grid gap-x-14 gap-y-3 border-t border-line py-5 min-[760px]:grid-cols-[minmax(0,260px)_minmax(0,1fr)] min-[1180px]:grid-cols-[minmax(0,340px)_minmax(0,1fr)]"
+            >
+              <div className="min-w-0">
+                <span
+                  className={`inline-block rounded-full border border-line-2 px-2.5 py-[2px] text-[12.5px] font-semibold ${
+                    area.priority === "Start now" ? "text-ink" : "text-ink-3"
+                  }`}
+                >
+                  {area.priority}
+                </span>
+                <h3 className="mt-2 text-[17px] leading-[1.3] font-[750] [overflow-wrap:anywhere]">{c.name}</h3>
+                <p className="mt-0.5 text-[13.5px] text-ink-2">
+                  <b className={`font-extrabold ${diff > 0 ? "text-above-text" : "text-below-text"}`}>
+                    {signed(diff)} points
+                  </b>
+                  , {c.score} against {c.benchmarkScore} expected
+                </p>
+              </div>
+              <div className="min-w-0">
+                <p className="max-w-[62ch] text-base leading-[1.45] font-[620]">
+                  <span className="sr">Aim: </span>
+                  {area.aim}
+                </p>
+                <dl className="mt-2.5">
+                  {area.actions.map((action) => (
+                    <div
+                      key={action.kind}
+                      className="grid gap-x-5 gap-y-0.5 border-t border-line py-2.5 min-[760px]:grid-cols-[92px_minmax(0,1fr)] min-[1180px]:grid-cols-[92px_minmax(0,62ch)_minmax(0,1fr)] min-[1180px]:gap-x-8"
+                    >
+                      <dt className={term}>{action.kind}</dt>
+                      <dd className="leading-(--lh-read)">{action.text}</dd>
+                      <dd className="text-[13px] text-ink-3 min-[760px]:col-start-2 min-[1180px]:col-start-3 min-[1180px]:pt-[3px]">
+                        {LEAD_LABEL[action.lead]}
+                      </dd>
+                    </div>
+                  ))}
+                  <div className="grid gap-x-5 gap-y-0.5 border-t border-line pt-2.5 min-[760px]:grid-cols-[92px_minmax(0,1fr)] min-[1180px]:grid-cols-[92px_minmax(0,62ch)_minmax(0,1fr)] min-[1180px]:gap-x-8">
+                    <dt className={term}>Progress</dt>
+                    <dd className="leading-(--lh-read) text-ink-2">{area.progress}</dd>
+                  </div>
+                </dl>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+
+      {later.length > 0 && (
+        <p className="mt-4 max-w-[62ch] leading-(--lh-read) text-ink-2">
+          <b className="font-bold text-ink">Also below what the role expects, for later.</b> {listNames(later)}.
+        </p>
+      )}
+      {plan.reassess && (
+        <p className="mt-4 max-w-[62ch] leading-(--lh-read) text-ink-2">
+          <b className="font-bold text-ink">Assess again.</b> {plan.reassess}
+        </p>
+      )}
     </section>
   );
 }

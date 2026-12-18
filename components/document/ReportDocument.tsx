@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { alsoBelow, LEAD_LABEL, listNames, PLAN_HEADING, planIntro } from "@/lib/developmentPlanText";
 import { BEHAVIOUR_BANDS, bandOf, LEVELS, levelOf, standingOf, type Level } from "@/lib/levels";
 import type { SuitabilityReport } from "@/lib/types";
 import { formatDate, ordinalSuffix, signed } from "@/lib/utils";
@@ -281,6 +282,69 @@ function blocksFor(r: SuitabilityReport): Block[] {
           ),
       });
     });
+  }
+
+  const plan = r.developmentPlan;
+  if (plan) {
+    plan.areas.forEach((area, i) => {
+      const c = r.competencies.find(({ id }) => id === area.competencyId)!;
+      const d = c.score - c.benchmarkScore;
+      const item = (
+        <article className="doc-plan">
+          <div>
+            <h3>{c.name}</h3>
+            <p className="doc-plan-fig">
+              <b className={standingOf(c.status)}>{signed(d)} points</b>, {c.score} against {c.benchmarkScore} expected
+            </p>
+            <p className="doc-prio">{area.priority}</p>
+          </div>
+          <div>
+            <p className="doc-aim">{area.aim}</p>
+            {area.actions.map((action) => (
+              <p key={action.kind} className="doc-act">
+                <b>{action.kind}.</b> {action.text} <span>{LEAD_LABEL[action.lead]}</span>
+              </p>
+            ))}
+            <p className="doc-act">
+              <b>Progress.</b> {area.progress}
+            </p>
+          </div>
+        </article>
+      );
+      blocks.push({
+        key: `plan-${area.competencyId}`,
+        node:
+          i === 0 ? (
+            <div className="doc-sec lists">
+              <h2 className="doc-h2">{PLAN_HEADING}</h2>
+              <p className="doc-cap">{planIntro(plan)}</p>
+              {item}
+            </div>
+          ) : (
+            item
+          ),
+      });
+    });
+    const later = alsoBelow(plan, r.competencies);
+    if (later.length > 0 || plan.reassess) {
+      blocks.push({
+        key: "plan-end",
+        node: (
+          <div className="doc-plan-end">
+            {later.length > 0 && (
+              <p>
+                <b>Also below what the role expects, for later.</b> {listNames(later)}.
+              </p>
+            )}
+            {plan.reassess && (
+              <p>
+                <b>Assess again.</b> {plan.reassess}
+              </p>
+            )}
+          </div>
+        ),
+      });
+    }
   }
 
   blocks.push({

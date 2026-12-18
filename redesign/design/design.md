@@ -1,6 +1,6 @@
 # Design: PT Example hiring assessments
 
-**v1.0 (2026-10-19). Frozen: approved by the owner.** Later changes bump the version and are logged in `decisions.md`. Direction: D Scoreboard mix (see `decisions.md`).
+**v1.1 (2026-12-18): adds the development plan (decisions Q4). v1.0 (2026-10-19) frozen: approved by the owner.** Later changes bump the version and are logged in `decisions.md`. Direction: D Scoreboard mix (see `decisions.md`).
 Tokens: `tokens.css` (the prototype stays with the original client copy). Light mode only (brief).
 
 ## 1. Principles
@@ -98,6 +98,7 @@ Phone < 760px, tablet 760–1179px, desktop ≥ 1180px, print A4 portrait.
 | **Competency detail** | Four figures (score, percentile, role expects, result: "Above by 14"); "What it measures."; "On the job." with a role example; a 0–100 track with the role's expectation marked and the candidate's dot; the distance in words; the three behaviour bands in order, each named with its range and description: **Needs Improvement** (under 50), **Average** (50 to 74), **Strong** (75 and over) (decisions Q1). The candidate's band is in ink with a "This score, 86" tag; the other two are grey, showing what a weaker or stronger score looks like. |
 | **Strengths and shortfalls** | Two lists with a green or amber dash, plain behaviour only. Heading carries the "Simulated demo data" tag. |
 | **Risks** | Rows of risk and how to reduce it, side by side (stacked with small labels on phones). Heading carries the demo tag. |
+| **Development plan** | Last section of the report, after Risks; heading carries the demo tag. A sub-line says what the plan is ("What to develop first in this role, most important first."; for someone with no gaps, "Nothing falls short of what this role expects, so the plan stretches their strongest areas."; both end "The areas come from the assessment, so check them against how the person actually works."; for Not Recommended, an authored note that the gaps are too broad to close in this role). Actions describe work in this role, never work already done here. One row per area (1–3; stretch 1–2; Not Recommended exactly 2): left, a "Start now" / "Next" pill, the competency name and "−16 points, 66 against 82 expected" with the difference in green or amber; right, the aim (bold), then labelled rows for each action (On the job, Coaching, Course, Support), each with "Led by the candidate / their manager / HR" in its own column on desktop and under the text on smaller screens, and "Progress" with one sign it is working. Under the rows, with bold run-in labels: "Also below what the role expects, for later." for gaps the plan leaves for later, and "Assess again." for Not Recommended. Phone: the left block sits above the right one and labels sit above their text. |
 | **Message page** | Large heading, plain explanation, primary way back. Used for "No candidate with reference …" (with a search field) and "This report needs a connection" (with "Try again"). |
 | **Skeletons** | Board and report keep their real shape (band, tools, lanes / band, body) with blocks, gently pulsing; screen readers hear "Loading candidates" / "Loading the report". |
 | **Toast** | Ink, bottom centre, 4 seconds, announced politely. |
@@ -121,7 +122,7 @@ Phone filter rails show a fading edge and chevron only where filters remain off 
 - **Named** "Rizky Aditya Pratama - Project Manager - 15 Oct 2026.pdf" (candidate, role, report date).
 - **Page:** A4 portrait, 12mm top, 16mm sides, 10mm bottom. Running head from page 2 (name, role, reference; brand on the right). Foot on every page: "Confidential, for internal HR use only" and "Page 2 of 4".
 - **Page 1:** brand line with a blue rule and room for the mark, "Hiring assessment report"; name 26pt; role and reference; facts; score 76pt in brand blue with level, percentile sentence and difference from the average; the level scale with score ranges.
-- **Then:** In short (11pt lead + demo notice) → competency table (name, score / expected, percentile, diverging bar, difference) → competency detail, one block each (figures, what it measures, what a score like this means, on the job) → Does well → Where they fall short → Risks and how to reduce them → About this report (demo data, what the numbers mean, confidentiality).
+- **Then:** In short (11pt lead + demo notice) → competency table (name, score / expected, percentile, diverging bar, difference) → competency detail, one block each (figures, what it measures, what a score like this means, on the job) → Does well → Where they fall short → Risks and how to reduce them → Development plan (one block per area, then the "also below" and "assess again" lines) → About this report (demo data, what the numbers mean, confidentiality).
 - **Type:** 9.5pt body, 1.45 leading, real text throughout (selectable, searchable, sharp at any zoom). Colours print exactly.
 - **Breaks:** content is laid out as unbreakable blocks; a heading always travels with the first block after it; a list item, table row, competency detail or risk is never split. In the prototype the pages are built by measuring those blocks; the build may use a print engine with the same rules (`break-inside: avoid`, `break-after: avoid` on headings).
 - **Only the report:** no app controls, queue bar, toasts or prototype panel. The preview screen and Ctrl+P print exactly these pages.
@@ -136,7 +137,8 @@ Phone filter rails show a fading edge and chevron only where filters remain off 
 - Insight text uses "they" for candidates; it never guesses gender.
 - Actions say what happens and keep their name: Save PDF → "Saving PDF…" → "Saved …pdf"; Copy link → "Link copied".
 - Errors say what happened and what to do, without apologising: "The PDF didn't save. Check there's space on this device, then try again." / "No candidate with reference PH-2026-9999".
-- The demo notice appears with every part of the written insight: under the summary, on both insight headings and at the end of the PDF.
+- The demo notice appears with every part of the written insight: under the summary, on the insight headings (strengths and shortfalls, risks, development plan) and at the end of the PDF.
+- The development plan reads right for an internal employee and an outside candidate alike: "in this role", never "if hired", "joins", "probation" or "onboarding". Risks say what the manager does to protect the work; the plan says what the person does to grow. Courses are generic types, never a provider.
 
 ## 8. Accessibility
 - **Contrast:** all text meets 4.5:1 (large numerals on the band meet 3:1). Small text on the band is always pure white. Bars are never the only signal: every bar has its number or "Meeting" beside it, and the side of the centre line repeats the meaning.
@@ -174,6 +176,7 @@ Prototype routes: board `#/`, report `#/c/PH-2026-0147`, PDF preview `#/c/PH-202
 | X1 | "In short." lead under the band |
 | X2 | Strengths and shortfalls: "Does well", "Where they fall short" |
 | X3 | Risks in this role, and how to reduce them |
+| X5 | Development plan after the risks, and in the PDF (v1.1: built in the app, not in the prototype) |
 | X4 | Demo notice under the summary, demo tags on both insight headings, footer, and "About this report" in the PDF |
 | S1 | Save PDF (named file, toast); PDF preview |
 | S2 | Print and the preview show only the A4 pages, no app controls |

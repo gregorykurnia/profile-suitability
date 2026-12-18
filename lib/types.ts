@@ -62,6 +62,44 @@ export const aiInsightsSchema = z.object({
     .describe("2-4 role fit risks derived from below-benchmark or borderline competencies, each paired with a mitigation"),
 });
 
+/**
+ * The development plan at the end of a report: what to develop, most important first. Worded so it fits an
+ * internal employee and an outside candidate alike. "focus": 1–3 competencies below what the role expects.
+ * "stretch": no gaps, so 1–2 areas that stretch a strength within the role. "foundations": Not Recommended, so a
+ * note that the gaps are too broad for a plan in this role, the two foundations to build first, and when to
+ * assess again.
+ */
+export type DevelopmentPlanKind = "focus" | "stretch" | "foundations";
+export type DevelopmentActionKind = "On the job" | "Coaching" | "Course" | "Support";
+export type DevelopmentLead = "Candidate" | "Manager" | "HR";
+export type DevelopmentPriority = "Start now" | "Next";
+
+export interface DevelopmentAction {
+  kind: DevelopmentActionKind;
+  /** Who takes the action forward. */
+  lead: DevelopmentLead;
+  text: string;
+}
+
+export interface DevelopmentArea {
+  competencyId: string;
+  priority: DevelopmentPriority;
+  /** What good looks like once this is developed, in this role. */
+  aim: string;
+  actions: DevelopmentAction[];
+  /** One sign, visible at work, that it is working. */
+  progress: string;
+}
+
+export interface DevelopmentPlan {
+  kind: DevelopmentPlanKind;
+  /** Foundations only: why there is no full plan in this role. */
+  note?: string;
+  areas: DevelopmentArea[];
+  /** Foundations only: when to assess again, and on what. */
+  reassess?: string;
+}
+
 export interface SuitabilityReport {
   candidateName: string;
   candidateId: string;
@@ -81,4 +119,5 @@ export interface SuitabilityReport {
   competencies: Competency[];
 
   insights?: AIInsights;
+  developmentPlan?: DevelopmentPlan;
 }

@@ -384,7 +384,7 @@ const fixtures: Record<string, DemoInsightFixture> = {
       "clear-empathetic-communication 82/77 is the one result exceeding target; customer-care-ownership 68/77 and composure-under-customer-pressure 64/82 follow; accurate-case-handling 52/82, product-process-knowledge 54/70, and complaint-resolution-escalation 58/79 are the clearest gaps. Overall 63, Considered.",
     insights: {
       executiveSummary:
-        "Gilang's clearest strength is warm, clear communication that helps customers feel listened to, while accurate records, product knowledge, and complaint handling need substantial development. They are likely to build good rapport on calls and in chat but may give incomplete answers, leave gaps in case notes, or pass problems on without a complete summary. A structured onboarding with checklists for common request types, a knowledge-base routine, and close support from the team leader could help them build a reliable service base.",
+        "Gilang's clearest strength is warm, clear communication that helps customers feel listened to, while accurate records, product knowledge, and complaint handling need substantial development. They are likely to build good rapport on calls and in chat but may give incomplete answers, leave gaps in case notes, or pass problems on without a complete summary. A structured start in the role with checklists for common request types, a knowledge-base routine, and close support from the team leader could help them build a reliable service base.",
       keyStrengths: [
         "They are likely to listen patiently and explain things in plain, friendly language that suits each customer.",
         "Customers may feel at ease with them, which can help calm a worried caller early in the conversation.",
@@ -422,7 +422,7 @@ const fixtures: Record<string, DemoInsightFixture> = {
       "All six are below target. client-relationship-management 56/75 is the relative foundation; market-competitor-insight 44/70 and consultative-selling-negotiation 40/69 follow; prospecting-pipeline-building 34/69, bouncing-back-from-setbacks 36/79, and target-ownership-drive 38/77 are the clearest gaps. Overall 41, Not Recommended.",
     insights: {
       executiveSummary:
-        "Nadia's relative foundation is looking after clients they already know, while most other parts of their sales profile point to substantial support needs. They may find it hard to build new business, negotiate on value, keep up the effort toward a target, and recover after a lost deal. If they were hired, a narrower account support role with close guidance would suit them better than independent field sales at first.",
+        "Nadia's relative foundation is looking after clients they already know, while most other parts of their sales profile point to substantial support needs. They may find it hard to build new business, negotiate on value, keep up the effort toward a target, and recover after a lost deal. A narrower account support role with close guidance would suit them better than independent field sales at first.",
       keyStrengths: [
         "Existing clients they already know may find them helpful and willing to follow up on routine requests.",
         "With a clear contact plan, they may be able to keep in regular touch with a small set of assigned accounts.",
@@ -552,7 +552,7 @@ const fixtures: Record<string, DemoInsightFixture> = {
       roleFitRisks: [
         {
           risk: "Each rotation could end before they are able to contribute on their own.",
-          mitigation: "If hired, set a written learning plan with a named buddy and fortnightly feedback in every rotation.",
+          mitigation: "If they go ahead in the programme, set a written learning plan with a named buddy and fortnightly feedback in every rotation.",
         },
         {
           risk: "Work could stall without close direction, putting the programme's milestones behind.",

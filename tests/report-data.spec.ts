@@ -10,6 +10,7 @@ import {
   reportRoles,
 } from "../lib/reportMock";
 import { assertDemoInsightCoverage, getDemoInsightsForReport } from "../lib/demoInsights";
+import { checkDevelopmentPlan, getDevelopmentPlanForReport } from "../lib/developmentPlan";
 import { getRoleDefinition, roleRegistry, type RoleName } from "../lib/roles";
 import { buildRoleReferenceData } from "../lib/roles/reference";
 import { reportFileName } from "../lib/utils";
@@ -162,4 +163,31 @@ test("competency documentation mirrors all six role definitions", () => {
       );
     }
   }
+});
+
+test("development plans fit each candidate's scores and read right for employees and outside candidates", () => {
+  const kinds: Record<string, string> = {};
+  for (const report of mockReports) {
+    const plan = report.developmentPlan!;
+    expect(plan, report.candidateId).toBeDefined();
+    expect(checkDevelopmentPlan(report, plan)).toBe(plan);
+    kinds[report.candidateName] = plan.kind;
+  }
+  expect(Object.entries(kinds).filter(([, kind]) => kind === "stretch").map(([name]) => name)).toEqual(["Rina Marlina"]);
+  expect(Object.entries(kinds).filter(([, kind]) => kind === "foundations").map(([name]) => name).sort())
+    .toEqual(["Nadia Kusuma", "Yoga Aditya"]);
+
+  // The guard catches a plan that drifts from the scores or the wording rules.
+  const report = mockReports.find(({ developmentPlan }) => developmentPlan?.kind === "focus")!;
+  const plan = report.developmentPlan!;
+  const [area] = plan.areas;
+  const notBelow = report.competencies.find(({ status }) => status !== "Below")!;
+  const withArea = (change: Partial<typeof area>) => ({ ...plan, areas: [{ ...area, ...change }, ...plan.areas.slice(1)] });
+  expect(() => checkDevelopmentPlan(report, withArea({ competencyId: notBelow.id }))).toThrow(/must be Below/);
+  expect(() => checkDevelopmentPlan(report, withArea({ aim: "Settle in once they are hired." }))).toThrow(/new hire/);
+  expect(() => checkDevelopmentPlan(report, withArea({ aim: "Lift her results by ten points." }))).toThrow(/gendered/);
+  expect(() => checkDevelopmentPlan(report, withArea({ aim: `Improve ${notBelow.name}.` }))).toThrow(/names a competency/);
+  expect(() => checkDevelopmentPlan(report, withArea({ priority: "Next" }))).toThrow(/first area/);
+  expect(() => checkDevelopmentPlan(report, { ...plan, kind: "stretch" })).toThrow(/kind must be "focus"/);
+  expect(() => getDevelopmentPlanForReport({ ...report, candidateId: "unknown" })).toThrow(/Missing development plan/);
 });

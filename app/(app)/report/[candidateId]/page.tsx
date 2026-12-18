@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import GapChart from "@/components/candidate/GapChart";
-import { InShort, Risks, StrengthsShortfalls } from "@/components/candidate/InsightText";
+import { DevelopmentPlanSection, InShort, Risks, StrengthsShortfalls } from "@/components/candidate/InsightText";
 import QueueBar from "@/components/candidate/QueueBar";
 import KeepOffline from "@/components/candidate/KeepOffline";
 import ReportActions from "@/components/candidate/ReportActions";
@@ -83,6 +83,10 @@ export default async function ReportPage({ params, searchParams }: PageProps<"/r
       </div>
 
       {insights && <Risks risks={insights.roleFitRisks} />}
+
+      {report.developmentPlan && (
+        <DevelopmentPlanSection plan={report.developmentPlan} competencies={report.competencies} />
+      )}
 
       <footer className="mx-auto max-w-(--max) px-(--gutter) pb-14 text-(length:--t-xs) text-ink-3">
         <p>Confidential, for internal HR use only. Insight written from simulated demo data.</p>

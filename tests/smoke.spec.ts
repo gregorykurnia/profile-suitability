@@ -268,6 +268,35 @@ test.describe("report", () => {
     await expect(page.getByText(/^Saved “/)).toBeVisible();
   });
 
+  // The PDF draws each line where the browser put it, with the font's own advances. If the browser lays text out
+  // with other advances (Chrome rounds them per glyph unless told not to), bold lines come out short with gaps.
+  test("the PDF pages lay text out with the font's own widths", async ({ page }) => {
+    await page.goto(`/report/${KNOWN_ID}/preview`);
+    const doc = page.locator('[data-a4="ready"]');
+    await expect(doc).toBeVisible();
+    const runs = await doc.locator(".doc-vtext b, .doc-cn").evaluateAll((els) =>
+      els.slice(0, 4).map((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el.firstChild!);
+        const style = getComputedStyle(el);
+        return { text: el.firstChild!.textContent!, px: range.getBoundingClientRect().width, size: parseFloat(style.fontSize), weight: style.fontWeight };
+      }),
+    );
+    expect(runs.length).toBeGreaterThan(2);
+    const { jsPDF } = await import("jspdf");
+    const { readFileSync } = await import("node:fs");
+    const pdf = new jsPDF({ unit: "mm" });
+    for (const run of runs) {
+      const face = `archivo-doc-${run.weight}-100.ttf`;
+      pdf.addFileToVFS(face, readFileSync(`public/fonts/${face}`).toString("base64"));
+      pdf.addFont(face, face, "normal");
+      pdf.setFont(face, "normal");
+      pdf.setFontSize(run.size * 0.75);
+      const expected = (pdf.getTextWidth(run.text) / 25.4) * 96;
+      expect(Math.abs(run.px - expected) / expected, `“${run.text}” at weight ${run.weight}`).toBeLessThan(0.01);
+    }
+  });
+
   test("summary PDF holds the board's candidates and sample reports, and downloads", async ({ page }) => {
     await page.goto("/?role=project-manager&order=high");
     await page.getByRole("link", { name: "Summary PDF" }).click();

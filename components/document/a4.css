@@ -19,6 +19,9 @@
   font-variant-numeric: normal;
   font-feature-settings: normal;
   font-synthesis: none;
+  /* Exact advances: without this, Chrome on Linux and Windows rounds each glyph to whole pixels at small sizes
+     (bold text 9% wider), so the PDF's lines, drawn with the font's own advances, came out short, leaving gaps. */
+  text-rendering: geometricPrecision;
   letter-spacing: 0;
   color: var(--ink);
   -webkit-font-smoothing: antialiased;

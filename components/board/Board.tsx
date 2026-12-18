@@ -201,6 +201,7 @@ export default function Board({
         total={candidates.length}
         onClear={clear}
         onClearAll={clearAll}
+        summaryHref={`/summary${qs}`}
       />
       {shown === 0 ? (
         <NoMatch query={query} roleName={roleName} onClear={clear} onClearFilters={clearFilters} />

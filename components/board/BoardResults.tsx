@@ -1,7 +1,7 @@
 import type { MouseEvent, ReactNode } from "react";
 import Link from "next/link";
 import LevelMark from "@/components/shell/LevelMark";
-import { CloseIcon, OfflineIcon } from "@/components/shell/icons";
+import { CloseIcon, OfflineIcon, SaveIcon } from "@/components/shell/icons";
 import { matchRange, type BoardCandidate, type BoardQuery } from "@/lib/boardQuery";
 import { levelName, levelOf, LEVELS, type Level } from "@/lib/levels";
 import { formatDate } from "@/lib/utils";
@@ -44,6 +44,7 @@ export function FilterStatus({
   total,
   onClear,
   onClearAll,
+  summaryHref,
 }: {
   query: BoardQuery;
   roleName: string | undefined;
@@ -51,6 +52,7 @@ export function FilterStatus({
   total: number;
   onClear: (key: ClearKey) => void;
   onClearAll: () => void;
+  summaryHref: string;
 }) {
   const term = query.q.trim();
   const chips: { key: ClearKey; text: string; label: string }[] = [
@@ -93,6 +95,12 @@ export function FilterStatus({
             </button>
           )}
         </>
+      )}
+      {count > 0 && (
+        <Link href={summaryHref} prefetch={false} className="text-btn ml-auto gap-1.5 text-ink">
+          <SaveIcon className="size-4 flex-none" />
+          Summary PDF
+        </Link>
       )}
     </div>
   );

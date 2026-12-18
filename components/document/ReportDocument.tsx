@@ -12,11 +12,13 @@ import "./a4.css";
 // copies them into a real-text PDF. Content is a run of unbreakable blocks; a heading always travels with the
 // first block after it. The blocks are measured once the document's fonts have loaded, then dealt onto pages.
 
-type Block = { key: string; node: ReactNode };
+export type Block = { key: string; node: ReactNode };
+// One run of pages: its own first page (no running head), then pages under its running head.
+export type Part = { key: string; blocks: Block[]; head: ReactNode };
 
 const BY_SCALE = [...LEVELS].reverse(); // lowest level first, as the scale reads left to right
 
-function Mark({ level }: { level: Level }) {
+export function Mark({ level }: { level: Level }) {
   return (
     <span className="doc-mark">
       {[1.4, 2.2, 2.9, 3.5].map((h, i) => (
@@ -26,7 +28,7 @@ function Mark({ level }: { level: Level }) {
   );
 }
 
-function blocksFor(r: SuitabilityReport): Block[] {
+export function reportBlocks(r: SuitabilityReport): Block[] {
   const level = levelOf(r.suitabilityScore);
   const diff = r.suitabilityScore - r.roleBenchmarkScore;
   const blocks: Block[] = [];
@@ -368,29 +370,32 @@ function blocksFor(r: SuitabilityReport): Block[] {
   return blocks;
 }
 
-// Deal the measured blocks onto pages. Page 1 has no running head, so it holds more.
-function paginate(measure: HTMLElement): number[][] {
+// Deal each part's measured blocks onto pages. A part's first page has no running head, so it holds more.
+function paginate(measure: HTMLElement): { part: number; blocks: number[] }[] {
   const room = (probe: string) =>
     measure.querySelector(`[data-probe="${probe}"] .doc-body`)!.getBoundingClientRect().height;
   const first = room("first");
   const rest = room("rest");
-  const items = Array.from(measure.querySelector('[data-probe="flow"] .doc-body')!.children) as HTMLElement[];
+  const pages: { part: number; blocks: number[] }[] = [];
 
-  const pages: number[][] = [[]];
-  let used = 0;
-  let space = first;
-  items.forEach((el, i) => {
-    const full = el.getBoundingClientRect().height;
-    const top = parseFloat(getComputedStyle(el).paddingTop) || 0; // dropped when the block opens a page
-    let height = pages.at(-1)!.length ? full : full - top;
-    if (pages.at(-1)!.length && used + height > space + 0.5) {
-      pages.push([]);
-      used = 0;
-      space = rest;
-      height = full - top;
-    }
-    pages.at(-1)!.push(i);
-    used += height;
+  measure.querySelectorAll('[data-probe="flow"]').forEach((flow, part) => {
+    const items = Array.from(flow.querySelector(".doc-body")!.children) as HTMLElement[];
+    pages.push({ part, blocks: [] });
+    let used = 0;
+    let space = first;
+    items.forEach((el, i) => {
+      const full = el.getBoundingClientRect().height;
+      const top = parseFloat(getComputedStyle(el).paddingTop) || 0; // dropped when the block opens a page
+      let height = pages.at(-1)!.blocks.length ? full : full - top;
+      if (pages.at(-1)!.blocks.length && used + height > space + 0.5) {
+        pages.push({ part, blocks: [] });
+        used = 0;
+        space = rest;
+        height = full - top;
+      }
+      pages.at(-1)!.blocks.push(i);
+      used += height;
+    });
   });
   return pages;
 }
@@ -403,12 +408,30 @@ export default function ReportDocument({
   // offscreen: on the report, ready for Save PDF and Ctrl+P. onscreen: the preview, scaled to fit narrow screens.
   mode: "offscreen" | "onscreen";
 }) {
-  const blocks = useMemo(() => blocksFor(report), [report]);
-  const [pages, setPages] = useState<number[][] | null>(null);
+  const parts = useMemo(() => [reportPart(report)], [report]);
+  return <A4Document parts={parts} mode={mode} />;
+}
+
+export function reportPart(report: SuitabilityReport): Part {
+  return {
+    key: report.candidateId,
+    blocks: reportBlocks(report),
+    head: (
+      <span>
+        <bdi>{report.candidateName}</bdi>, {report.positionApplied}, {report.candidateId}
+      </span>
+    ),
+  };
+}
+
+// Parts laid out one after another as A4 pages, each part starting a new page; page numbers run through them all.
+export function A4Document({ parts, mode }: { parts: Part[]; mode: "offscreen" | "onscreen" }) {
+  const [pages, setPages] = useState<{ part: number; blocks: number[] }[] | null>(null);
   const measureRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let cancelled = false;
+    setPages(null); // eslint-disable-line react-hooks/set-state-in-effect -- new parts are measured again
     // Off screen, wait a moment so the score moment has the device to itself.
     const start = window.setTimeout(
       async () => {
@@ -421,7 +444,7 @@ export default function ReportDocument({
       cancelled = true;
       window.clearTimeout(start);
     };
-  }, [blocks, mode]);
+  }, [parts, mode]);
 
   if (!pages) {
     return (
@@ -435,40 +458,44 @@ export default function ReportDocument({
           <div className="doc-body" />
           <div className="doc-foot" />
         </div>
-        <div className="doc-pg" data-probe="flow" style={{ height: "auto" }}>
-          <div className="doc-body" style={{ overflow: "visible" }}>
-            {blocks.map((b) => (
-              <Fragment key={b.key}>{b.node}</Fragment>
-            ))}
+        {parts.map((part) => (
+          <div key={part.key} className="doc-pg" data-probe="flow" style={{ height: "auto" }}>
+            <div className="doc-body" style={{ overflow: "visible" }}>
+              {part.blocks.map((b) => (
+                <Fragment key={b.key}>{b.node}</Fragment>
+              ))}
+            </div>
           </div>
-        </div>
+        ))}
       </div>
     );
   }
 
-  const sheets = pages.map((indexes, i) => (
-    <div key={i} className="doc-pg">
-      {i > 0 && (
-        <div className="doc-head">
-          <span>
-            <bdi>{report.candidateName}</bdi>, {report.positionApplied}, {report.candidateId}
-          </span>
-          <span>PT Example</span>
+  const sheets = pages.map((page, i) => {
+    const part = parts[page.part];
+    const opens = i === 0 || pages[i - 1].part !== page.part;
+    return (
+      <div key={i} className="doc-pg">
+        {!opens && (
+          <div className="doc-head">
+            {part.head}
+            <span>PT Example</span>
+          </div>
+        )}
+        <div className="doc-body">
+          {page.blocks.map((b) => (
+            <Fragment key={part.blocks[b].key}>{part.blocks[b].node}</Fragment>
+          ))}
         </div>
-      )}
-      <div className="doc-body">
-        {indexes.map((b) => (
-          <Fragment key={blocks[b].key}>{blocks[b].node}</Fragment>
-        ))}
+        <div className="doc-foot">
+          <span>Confidential, for internal HR use only</span>
+          <span>
+            Page {i + 1} of {pages.length}
+          </span>
+        </div>
       </div>
-      <div className="doc-foot">
-        <span>Confidential, for internal HR use only</span>
-        <span>
-          Page {i + 1} of {pages.length}
-        </span>
-      </div>
-    </div>
-  ));
+    );
+  });
 
   if (mode === "offscreen") {
     return (

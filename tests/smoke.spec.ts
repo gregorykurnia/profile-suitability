@@ -268,6 +268,35 @@ test.describe("report", () => {
     await expect(page.getByText(/^Saved “/)).toBeVisible();
   });
 
+  test("summary PDF holds the board's candidates and sample reports, and downloads", async ({ page }) => {
+    await page.goto("/?role=project-manager&order=high");
+    await page.getByRole("link", { name: "Summary PDF" }).click();
+    // Two samples are picked at random and kept in the URL, with the board's narrowing.
+    await expect(page).toHaveURL(/\/summary\?role=project-manager&order=high&samples=[^,&]+,[^,&]+$/);
+    const doc = page.locator('[data-a4="ready"]');
+    await expect(doc.getByText("Candidate summary").first()).toBeVisible();
+    await expect(doc.getByRole("heading", { name: "By level" })).toBeVisible();
+    await expect(doc.getByRole("heading", { name: "List" })).toBeVisible();
+    await expect(doc.getByText("Competencies", { exact: true })).toHaveCount(2);
+
+    await page.getByRole("link", { name: "1", exact: true }).click();
+    await expect(page).toHaveURL(/samples=[^,&]+$/);
+    await expect(page.locator('[data-a4="ready"]').getByText("Competencies", { exact: true })).toHaveCount(1);
+
+    const produced = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", year: "numeric" })
+      .format(new Date())
+      .replace("Sept", "Sep");
+    const [download] = await Promise.all([
+      page.waitForEvent("download", { timeout: 60_000 }),
+      page.getByRole("button", { name: "Save PDF" }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe(`Candidate summary - PT Example - ${produced}.pdf`);
+    const { readFileSync } = await import("node:fs");
+    const bytes = readFileSync(await download.path());
+    expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
+    expect(bytes.toString("latin1").match(/\/Type \/Page\b/g)?.length ?? 0).toBeGreaterThan(3);
+  });
+
   // Known, dev-only: the proxy rewrites an unknown reference to /report-not-found/<ref> (B4) so the page has a real
   // 404 status, and React then warns about the root layout's inline script. A plain unknown path doesn't.
   // Drop this once the rewrite no longer causes it.

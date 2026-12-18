@@ -165,6 +165,35 @@
 .doc-end > div { padding-top: 3mm; border-top: 0.5mm solid var(--ink); }
 .doc-end p + p { padding-top: 1mm; }
 
+/* The summary PDF (summaryBlocks.tsx): headline, level counts and spread, then rows by level and as a list. */
+.doc-shead { padding-top: 9mm; font-size: 17pt; line-height: 1.2; font-weight: 750; font-stretch: 112%; letter-spacing: -0.015em; }
+.doc-ssub { padding-top: 1.5mm; font-size: 10pt; color: var(--ink-2); }
+.doc-counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; padding-top: 6mm; }
+.doc-counts p { display: flex; align-items: flex-end; gap: 2mm; }
+.doc-counts b { font-size: 34pt; line-height: 0.9; font-weight: 850; font-stretch: 68%; color: var(--ink-3); }
+.doc-counts .good b { color: var(--brand-text); }
+.doc-counts span { display: block; padding-top: 2mm; font-size: 8.5pt; font-weight: 700; }
+.doc-counts small { display: block; font-size: 7.5pt; color: var(--ink-3); }
+.doc-spread { display: flex; gap: 1mm; padding-top: 4mm; padding-bottom: 1mm; }
+.doc-spread i { height: 2mm; border-radius: 1mm; background: #C7D0DC; }
+.doc-spread i.good { background: var(--brand); }
+.doc-lgroup { padding-top: 4mm; }
+.doc-lvl { display: flex; align-items: center; gap: 2mm; padding-bottom: 1.5mm; border-bottom: 0.5mm solid var(--ink); font-size: 10.5pt; font-weight: 750; font-stretch: 112%; }
+.doc-lvl small { font-size: 7.5pt; font-weight: 400; font-stretch: 100%; color: var(--ink-3); }
+.doc-lvl em { margin-left: auto; font-style: normal; font-size: 11pt; font-weight: 800; font-stretch: 80%; }
+.doc-none { padding: 2mm 0; font-size: 8.5pt; color: var(--ink-3); }
+.doc-srow { display: grid; grid-template-columns: minmax(0, 1fr) 52mm 24mm 12mm; gap: 3mm; align-items: center; min-height: 8mm; padding: 1mm 0; border-top: 0.25mm solid var(--line); font-size: 8.5pt; }
+.doc-lgroup .doc-lvl + .doc-srow { border-top: 0; }
+.doc-srow.list { grid-template-columns: minmax(0, 1fr) 42mm 41mm 22mm 10mm; }
+.doc-shd { min-height: 5mm; padding: 0 0 1mm; border-top: 0; border-bottom: 0.5mm solid var(--ink); font-size: 7pt; color: var(--ink-3); }
+.doc-shd + .doc-srow { border-top: 0; }
+.doc-sn { font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.doc-sn small { display: block; font-size: 7pt; font-weight: 400; color: var(--ink-3); }
+.doc-slevel { display: flex; align-items: center; gap: 1.5mm; }
+.doc-sdate { color: var(--ink-2); }
+.doc-sscore { text-align: right; font-size: 11pt; font-weight: 800; font-stretch: 80%; }
+.doc-shd .doc-sscore { font-size: 7pt; font-weight: 400; font-stretch: 100%; }
+
 /* Where the pages live: off screen on the report (ready for Save PDF and Ctrl+P), or on screen in the preview. */
 .doc-offscreen { position: absolute; left: -10000px; top: 0; visibility: hidden; pointer-events: none; }
 .doc-pages { display: flex; flex-direction: column; gap: 24px; }
